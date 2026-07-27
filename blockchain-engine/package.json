@@ -1,55 +1,24 @@
 {
   "name": "nexorum-blockchain-engine",
   "version": "1.0.0",
-  "description": "NEXORUM Blockchain Engine - Core blockchain management module",
-  "type": "module",
+  "description": "NEXORUM Blockchain Engine - Multi-chain blockchain abstraction layer",
   "main": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "exports": {
-    ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
-    },
-    "./core": "./dist/core/index.js",
-    "./managers": "./dist/managers/index.js",
-    "./plugins": "./dist/plugins/index.js",
-    "./infrastructure": "./dist/infrastructure/index.js",
-    "./api": "./dist/api/index.js"
-  },
+  "type": "module",
   "scripts": {
-    "build": "tsc",
-    "dev": "tsc --watch",
-    "test": "vitest",
-    "test:coverage": "vitest --coverage",
-    "lint": "eslint src/**/*.ts",
-    "type-check": "tsc --noEmit",
-    "deploy:cloudflare": "wrangler publish"
-  },
-  "dependencies": {
-    "tweetnacl": "^1.0.3",
-    "@noble/curves": "^1.2.0",
-    "@noble/hashes": "^1.3.2"
-  },
-  "devDependencies": {
-    "@types/node": "^20.0.0",
-    "typescript": "^5.2.0",
-    "vitest": "^0.34.0",
-    "eslint": "^8.50.0",
-    "@typescript-eslint/eslint-plugin": "^6.7.0",
-    "@typescript-eslint/parser": "^6.7.0",
-    "wrangler": "^3.12.0"
-  },
-  "engines": {
-    "node": ">=18.0.0"
+    "build": "esbuild src/worker.ts --bundle --outfile=dist/worker.js --target=es2020 --platform=neutral --external:crypto --external:url --external:querystring",
+    "dev": "node --loader ts-node/esm src/index.ts",
+    "deploy": "wrangler publish",
+    "test": "node --test test/**/*.test.js"
   },
   "keywords": [
     "blockchain",
-    "web3",
     "ethereum",
-    "solana",
-    "ton",
-    "nexorum",
+    "web3",
+    "multi-chain",
     "cloudflare",
     "workers"
-  ]
+  ],
+  "author": "coinewolf-pixel",
+  "license": "MIT",
+  "devDependencies": {}
 }

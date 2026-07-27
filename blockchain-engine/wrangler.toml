@@ -1,17 +1,20 @@
 name = "nexorum-blockchain-engine"
-main = "src/index.ts"
+main = "dist/worker.js"
 compatibility_date = "2024-01-01"
 
 [env.production]
 vars = { ENVIRONMENT = "production" }
+route = "api.nexorum.io/*"
+zone_id = ""
 
 [env.staging]
 vars = { ENVIRONMENT = "staging" }
-
-[env.development]
-vars = { ENVIRONMENT = "development" }
+route = "staging-api.nexorum.io/*"
+zone_id = ""
 
 [build]
-cwd = "."
-command = "npm install && npm run build"
-watch_paths = ["src/**/*.ts"]
+command = "npm run build"
+
+[build.upload]
+format = "modules"
+main = "dist/worker.js"

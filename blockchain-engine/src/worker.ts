@@ -1,26 +1,45 @@
-import { BlockchainManager } from './src/core/BlockchainManager';
-import { CloudflareWorkersApi } from './src/api/CloudflareWorkersApi';
+// Cloudflare Workers Entry Point
+import { ApiHandler } from './api';
 
-let manager: BlockchainManager;
-let api: CloudflareWorkersApi;
+const apiHandler = new ApiHandler();
 
 export default {
-  async fetch(request: Request, env: any, ctx: any): Promise<Response> {
-    if (!manager) {
-      manager = new BlockchainManager();
-      await manager.initialize();
-      api = new CloudflareWorkersApi(manager);
+  async fetch(request: Request): Promise<Response> {
+    const url = new URL(request.url);
+    const path = url.pathname;
+    const method = request.method;
+    const query = Object.fromEntries(url.searchParams);
+
+    let body: any = null;
+    if (method !== 'GET' && method !== 'HEAD') {
+      try {
+        const text = await request.text();
+        if (text) body = JSON.parse(text);
+      } catch (error) {
+        // Ignore parsing errors
+      }
     }
 
-    return api.handle(
-      {
-        method: request.method,
-        url: request.url,
-        headers: request.headers,
-        body: request.body ? await request.text() : undefined
-      },
-      env,
-      ctx
-    );
+    const response = await apiHandler.handle({
+      method,
+      path,
+      body,
+      query
+    });
+
+    return new Response(JSON.stringify(response.body), {
+      status: response.status,
+      headers: {
+        ...response.headers,
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type'
+      }
+    });
+  },
+  
+  async scheduled(event: any): Promise<void> {
+    // Handle scheduled events if needed
+    console.log('Scheduled event triggered');
   }
 };

@@ -1,9 +1,9 @@
-type EventListener = (...args: any[]) => void | Promise<void>;
+// Zero-dependency Event System
+type EventListener = (data?: any) => void | Promise<void>;
 
 export class EventSystem {
-  private listeners: Map<string, EventListener[]> = new Map();
-  private eventHistory: Array<{ event: string; data: any; timestamp: number }> = [];
-  private maxHistorySize: number = 1000;
+  private listeners = new Map<string, EventListener[]>();
+  private history: Array<{event: string; data: any; timestamp: number}> = [];
 
   on(event: string, listener: EventListener): void {
     if (!this.listeners.has(event)) {
@@ -15,43 +15,24 @@ export class EventSystem {
   off(event: string, listener: EventListener): void {
     const listeners = this.listeners.get(event);
     if (!listeners) return;
-
     const index = listeners.indexOf(listener);
-    if (index !== -1) {
-      listeners.splice(index, 1);
-    }
+    if (index !== -1) listeners.splice(index, 1);
   }
 
   async emit(event: string, data?: any): Promise<void> {
-    this.recordEvent(event, data);
+    this.history.push({event, data, timestamp: Date.now()});
+    if (this.history.length > 1000) this.history.shift();
+    
     const listeners = this.listeners.get(event);
     if (!listeners) return;
-
-    await Promise.all(listeners.map(listener => Promise.resolve(listener(data))));
-  }
-
-  private recordEvent(event: string, data: any): void {
-    this.eventHistory.push({
-      event,
-      data,
-      timestamp: Date.now()
-    });
-
-    if (this.eventHistory.length > this.maxHistorySize) {
-      this.eventHistory.shift();
+    
+    for (const listener of listeners) {
+      await Promise.resolve(listener(data));
     }
   }
 
-  getEventHistory(eventFilter?: string): typeof this.eventHistory {
-    if (!eventFilter) return this.eventHistory;
-    return this.eventHistory.filter(e => e.event === eventFilter);
-  }
-
-  clearHistory(): void {
-    this.eventHistory = [];
-  }
-
-  getListenerCount(event: string): number {
-    return this.listeners.get(event)?.length || 0;
+  getEventHistory(filter?: string) {
+    if (!filter) return this.history;
+    return this.history.filter(e => e.event === filter);
   }
 }
