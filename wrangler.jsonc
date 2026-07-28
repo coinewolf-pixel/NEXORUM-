@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "j12",
+  "compatibility_date": "2026-07-28",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "nexorum-blockchain-engine"
+  },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ]
+}
