@@ -1,0 +1,24 @@
+{
+  "name": "nexorum-blockchain-engine",
+  "version": "1.0.0",
+  "description": "NEXORUM Blockchain Engine - Multi-chain blockchain abstraction layer",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/worker.ts --bundle --outfile=dist/worker.js --target=es2020 --platform=neutral --external:crypto --external:url --external:querystring",
+    "dev": "node --loader ts-node/esm src/index.ts",
+    "deploy": "wrangler publish",
+    "test": "node --test test/**/*.test.js"
+  },
+  "keywords": [
+    "blockchain",
+    "ethereum",
+    "web3",
+    "multi-chain",
+    "cloudflare",
+    "workers"
+  ],
+  "author": "coinewolf-pixel",
+  "license": "MIT",
+  "devDependencies": {}
+}
